@@ -11,6 +11,10 @@ function normalizePhone(value: unknown) {
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
+  // RSVP submissions close at midnight at the start of 5 December 2026 (East Africa Time), after the 4 December deadline.
+  if (Date.now() >= new Date('2026-12-05T00:00:00+03:00').getTime()) {
+    return res.status(403).json({ error: 'The deadline for RSVP submission is over. For any inquiries or requests, please contact the couple directly.' });
+  }
   try {
     const { fullName, phoneNumber, willAttend, adultsCount, dietaryRequirements, notes } = req.body || {};
     const name = String(fullName || '').trim().replace(/\s+/g, ' ');
