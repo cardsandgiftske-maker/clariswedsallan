@@ -17,6 +17,15 @@ export default function RsvpForm() {
   const [errorMessage, setErrorMessage] = useState('');
 
   const [showFloatingBtn, setShowFloatingBtn] = useState(true);
+  const RSVP_DEADLINE = new Date('2026-12-05T00:00:00+03:00').getTime();
+  const [deadlineClosed, setDeadlineClosed] = useState(() => Date.now() >= RSVP_DEADLINE);
+
+  useEffect(() => {
+    const updateDeadline = () => setDeadlineClosed(Date.now() >= RSVP_DEADLINE);
+    updateDeadline();
+    const timer = window.setInterval(updateDeadline, 1000);
+    return () => window.clearInterval(timer);
+  }, []);
 
 
   useEffect(() => {
@@ -39,6 +48,7 @@ export default function RsvpForm() {
   const handleRsvpSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMessage('');
+    if (Date.now() >= RSVP_DEADLINE) { setDeadlineClosed(true); return; }
 
     const trimmedName = fullName.trim();
 
@@ -136,7 +146,7 @@ export default function RsvpForm() {
             <h2 className="text-3xl md:text-5xl font-serif font-bold text-[#2A2218] mt-1 mb-4">Confirm Attendance</h2>
             <div className="w-24 h-1 bg-gradient-to-r from-transparent via-[#D9C28B] to-transparent mx-auto rounded-full" />
             <p className="text-[#574C3F] text-sm md:text-base mt-4 max-w-xl mx-auto italic font-serif leading-relaxed">
-              Kindly RSVP by <span className="font-bold text-[#65785C] not-italic font-sans">30th November 2026</span> to help us prepare for your presence. Thank you!
+              Kindly RSVP by <span className="font-bold text-[#65785C] not-italic font-sans">4th December 2026</span> to help us prepare for your presence. Thank you!
             </p>
           </div>
 
@@ -159,7 +169,15 @@ export default function RsvpForm() {
                 )}
               </div>
 
-              {submittedGuest ? (
+              {deadlineClosed ? (
+                <div className="py-10 px-5 bg-white border border-[#D9D0BC] rounded-2xl text-center space-y-3">
+                  <div className="w-12 h-12 bg-[#F7F3E8] border border-[#E8CF75]/60 rounded-full flex items-center justify-center mx-auto text-[#65785C]">
+                    <Lock className="w-5 h-5" />
+                  </div>
+                  <h4 className="font-serif text-xl font-bold text-[#2A2218]">RSVP Submissions Closed</h4>
+                  <p className="text-sm text-[#574C3F] leading-relaxed">The deadline for RSVP submission is over. For any inquiries or requests, please contact the couple directly.</p>
+                </div>
+              ) : submittedGuest ? (
                 <div className="py-6 px-4 bg-white border border-[#D9D0BC] rounded-2xl text-center space-y-4">
                   <div className="w-12 h-12 bg-[#F7F3E8] border border-[#E8CF75]/60 rounded-full flex items-center justify-center mx-auto text-[#65785C] shadow-xs">
                     <Lock className="w-5 h-5 text-[#65785C]" />
@@ -396,7 +414,7 @@ export default function RsvpForm() {
                     </div>
 
                     <div className="pt-4 border-t border-[#E5D7BC] w-full text-[11px] text-[#65785C] uppercase tracking-widest font-sans font-extrabold">
-                      Kindly RSVP by 30th November 2026
+                      Kindly RSVP by 4th December 2026
                     </div>
                   </motion.div>
                 )}
@@ -408,7 +426,7 @@ export default function RsvpForm() {
 
       {/* Floating Action Button */}
       <AnimatePresence>
-        {showFloatingBtn && (
+        {showFloatingBtn && !deadlineClosed && (
           <motion.div
             initial={{ opacity: 0, y: 30, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
